@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<!-- © 2026 Laura Toffanin. Tutti i diritti riservati. Business Manager · pagina delle licenze (solo per Laura). -->
+<html lang="it">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licenze · Business Manager</title>
+<meta name="robots" content="noindex">
+<script>window.BM_SERVER = "https://script.google.com/macros/s/AKfycbw0nIxqHE6lrSgD0CiMXQKMzj57YPexgwRZp0baXHVo1IDcbVw38OkE0MQnmGkUQ7ke/exec";</script>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --terra:#853626; --blush:#FCE9E1; --ink:#2E2523; --muted:#7A6A65; --line:#EADFD9; --ok:#2F6B4F; --err:#A8322A; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:#FBF7F4; color:var(--ink); font:15px/1.5 Poppins, Arial, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font:500 28px/1.2 "Playfair Display", Georgia, serif; margin:0 0 4px; }
+  h2 { font:500 20px/1.3 "Playfair Display", Georgia, serif; margin:0 0 10px; }
+  .sopra { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--terra); font-weight:600; }
+  .nota { font-size:13px; color:var(--muted); }
+  .box { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px; margin:18px 0; }
+  label { display:block; font-size:13px; font-weight:500; margin:0 0 12px; }
+  input, textarea { display:block; width:100%; font:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); margin-top:5px; }
+  textarea { font:13px/1.4 ui-monospace, Menlo, monospace; min-height:90px; }
+  button { font:inherit; font-weight:600; min-height:44px; padding:0 18px; border-radius:22px; cursor:pointer; }
+  .pieno { background:var(--terra); color:#fff; border:0; }
+  .ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .piccolo { min-height:34px; padding:0 12px; font-size:13px; font-weight:500; }
+  button:disabled { opacity:.5; cursor:default; }
+  .riga { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .anni { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  .anni label { display:flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:20px; padding:6px 12px; margin:0; font-weight:500; cursor:pointer; }
+  .anni input { width:auto; margin:0; }
+  .errore { color:var(--err); font-size:14px; min-height:20px; margin:6px 0 0; }
+  .codice { font:600 26px/1.2 ui-monospace, Menlo, monospace; letter-spacing:.06em; color:var(--terra); margin:6px 0 10px; word-break:break-all; }
+  .nuovo { border:2px solid var(--terra); background:var(--blush); }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { text-align:left; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; padding:6px 8px; border-bottom:1px solid var(--line); }
+  td { padding:9px 8px; border-bottom:1px solid #F3ECE8; vertical-align:top; }
+  td code { font:600 13px ui-monospace, Menlo, monospace; white-space:nowrap; }
+  .stato-ok { color:var(--ok); font-weight:600; } .stato-no { color:var(--muted); }
+  .foglio { font:11.5px ui-monospace, Menlo, monospace; color:var(--muted); word-break:break-all; }
+  .avviso { border-left:4px solid var(--err); background:#FBEDEB; padding:12px 14px; border-radius:8px; font-size:14px; }
+  @media (max-width:640px) { .tabella thead { display:none; } .tabella tr { display:block; border-bottom:1px solid var(--line); padding:8px 0; } .tabella td { display:block; border:0; padding:2px 0; } }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="sopra">Business Manager</div>
+  <h1>Le licenze</h1>
+  <p class="nota">Qui crei i codici di attivazione da mandare alle clienti e vedi quali sono già stati usati.</p>
+
+  <section class="box" id="entra">
+    <h2>Entra</h2>
+    <label>Password<input id="chiave" type="password" autocomplete="current-password"></label>
+    <div class="riga"><button class="pieno" id="b-entra">Entra</button><button class="ghost piccolo" id="b-dimenticata" type="button">Ho dimenticato la password</button></div>
+    <p class="errore" id="err-entra"></p>
+    <p class="nota">Resta solo in questa scheda: chiudendola esci.</p>
+  </section>
+
+  <section class="box" id="recupero" hidden>
+    <h2>Una password nuova</h2>
+    <p class="nota">Ti mando un codice di 8 cifre all'email di recupero. Lo scrivi qui sotto insieme alla nuova password.</p>
+    <div class="riga"><button class="pieno" id="b-manda" type="button">Mandami il codice</button><button class="ghost piccolo" id="b-rec-annulla" type="button">Torna indietro</button></div>
+    <p class="nota" id="rec-inviata" hidden></p>
+    <div id="rec-campi" hidden>
+      <label>Il codice dell'email<input id="rec-codice" inputmode="numeric" autocomplete="one-time-code" placeholder="1234 5678"></label>
+      <label>Nuova password<input id="rec-p1" type="password" autocomplete="new-password"></label>
+      <label>Scrivila di nuovo<input id="rec-p2" type="password" autocomplete="new-password"></label>
+      <p class="nota">Almeno 10 caratteri, con lettere e numeri.</p>
+      <div class="riga"><button class="pieno" id="b-rec-salva" type="button">Salva la nuova password</button></div>
+    </div>
+    <p class="errore" id="err-rec"></p>
+  </section>
+
+  <section class="box" id="prima-pwd" hidden>
+    <h2>Scegli la tua password</h2>
+    <p class="nota">Sei entrata con la chiave provvisoria. Scegli una password tua e l'email dove ricevere un codice se un giorno la dimentichi. Da adesso si entra solo con la password.</p>
+    <label>Nuova password<input id="pp-p1" type="password" autocomplete="new-password"></label>
+    <label>Scrivila di nuovo<input id="pp-p2" type="password" autocomplete="new-password"></label>
+    <p class="nota">Almeno 10 caratteri, con lettere e numeri. Salvala nel tuo gestore di password.</p>
+    <label>Email per recuperarla<input id="pp-email" type="email" autocomplete="email"></label>
+    <div class="riga"><button class="pieno" id="b-pp-salva" type="button">Salva la password</button></div>
+    <p class="errore" id="err-pp"></p>
+  </section>
+
+  <div id="dentro" hidden>
+    <section class="box" id="chiavi-box" hidden>
+      <h2>Prima volta: le chiavi</h2>
+      <p>Il server firma i codici con una <b>chiave privata</b>; il Business Manager delle clienti li controlla con la <b>chiave pubblica</b>. Si creano qui, nel tuo browser, una volta sola.</p>
+      <div class="riga"><button class="pieno" id="b-crea-chiavi">Crea le chiavi</button></div>
+      <p class="errore" id="err-chiavi"></p>
+      <div id="chiavi-fatte" hidden>
+        <div class="avviso"><b>Copia subito la chiave privata nel tuo gestore di password</b> (o in un posto sicuro e non condiviso). Se si perde, i codici nuovi non si possono più firmare e bisogna rimettere la chiave pubblica in tutte le copie.</div>
+        <label style="margin-top:14px">Chiave privata (da tenere segreta)<textarea id="pem" readonly></textarea></label>
+        <div class="riga"><button class="ghost piccolo" data-copia="pem">Copia la chiave privata</button></div>
+      </div>
+    </section>
+
+    <section class="box" id="pubblica-box" hidden>
+      <h2>La chiave pubblica</h2>
+      <p class="nota">Va nel codice del Business Manager (Codice.gs, riga <b>CHIAVE_PUBBLICA_</b>), insieme al link di questo server (<b>LICENZE_URL_</b>). Non è segreta.</p>
+      <textarea id="pub" readonly></textarea>
+      <div class="riga" style="margin-top:8px"><button class="ghost piccolo" data-copia="pub">Copia la chiave pubblica</button></div>
+    </section>
+
+    <section class="box" id="nuova-box" hidden>
+      <h2>Nuova licenza</h2>
+      <label>Nome della cliente (lo vedi solo tu)<input id="cliente" maxlength="80" autocomplete="off"></label>
+      <div style="font-size:13px;font-weight:500">Anni compresi</div>
+      <div class="anni" id="anni"></div>
+      <div class="riga" style="margin-top:8px"><button class="ghost piccolo" type="button" id="b-tutti">Tutti e 5</button><button class="ghost piccolo" type="button" id="b-solo">Solo il primo</button></div>
+      <div class="riga" style="margin-top:14px"><button class="pieno" id="b-nuova">Crea il codice</button></div>
+      <p class="errore" id="err-nuova"></p>
+      <div class="box nuovo" id="nuovo" hidden>
+        <div class="nota">Il codice per <b id="nuovo-cliente"></b>:</div>
+        <div class="codice" id="nuovo-codice"></div>
+        <div class="riga"><button class="pieno piccolo" id="b-copia-codice">Copia il codice</button><button class="ghost piccolo" id="b-copia-msg">Copia il messaggio per la cliente</button></div>
+      </div>
+    </section>
+
+    <section class="box" id="elenco-box" hidden>
+      <div class="riga" style="justify-content:space-between"><h2 style="margin:0">Tutte le licenze</h2><button class="ghost piccolo" id="b-aggiorna">Aggiorna</button></div>
+      <p class="errore" id="err-elenco"></p>
+      <p class="nota" style="margin-top:0">Con <b>Anni</b> aggiungi o togli anni a una cliente. Se il codice è già attivato <b>non devi mandarle niente</b>: il suo Business Manager lo vede da solo la prossima volta che lo apre (entro un'ora). Se togli tutti gli anni la licenza è <b>sospesa</b>: il Business Manager le chiede un codice e non mostra più niente, ma il suo <b>foglio Google con tutti i dati resta suo</b> e si apre come sempre. Ridando un anno, riparte da solo.</p>
+      <div id="elenco"></div>
+      <div class="box nuovo" id="cambio" hidden>
+        <h2 style="margin-top:0">Gli anni di <span id="cambio-cliente"></span></h2>
+        <div class="anni" id="cambio-anni"></div>
+        <p class="nota" id="cambio-nota"></p>
+        <div class="riga" style="margin-top:10px"><button class="pieno" id="b-cambio-salva">Salva gli anni</button><button class="ghost" id="b-cambio-annulla">Annulla</button></div>
+        <p class="errore" id="err-cambio"></p>
+        <div id="cambio-fatto" hidden>
+          <div class="avviso" id="cambio-esito"></div>
+          <div class="riga" id="cambio-copia" hidden><div class="codice" id="cambio-codice"></div><button class="pieno piccolo" id="b-cambio-copia">Copia il messaggio per la cliente</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="box" id="pwd-box">
+      <h2>La tua password</h2>
+      <p class="nota">Email per recuperarla: <b id="pwd-email"></b>. Se dimentichi la password, in «Entra» premi <b>Ho dimenticato la password</b>: ti arriva lì un codice.</p>
+      <details><summary>Cambia password o email</summary>
+        <label>Nuova password (lascia vuoto per tenere quella di adesso)<input id="cp-p1" type="password" autocomplete="new-password"></label>
+        <label>Scrivila di nuovo<input id="cp-p2" type="password" autocomplete="new-password"></label>
+        <label>Email per recuperarla<input id="cp-email" type="email" autocomplete="email"></label>
+        <div class="riga"><button class="pieno piccolo" id="b-cp-salva" type="button">Salva</button><button class="ghost piccolo" id="b-esci" type="button">Esci</button></div>
+        <p class="errore" id="err-cp"></p>
+      </details>
+    </section>
+  </div>
+</main>
+
+<script>
+/* Fuori da Google (la pagina su GitHub, licenze.html): le stesse chiamate di google.script.run, fatte con fetch
+   verso il server delle licenze (window.BM_SERVER, scritto da costruisci.js). Senza cookie: con più account Google
+   nel browser funziona lo stesso. */
+if (!(window.google && google.script && google.script.run)) {
+  window.google = { script: { get run(){
+    var ok = function(){}, ko = function(){}, r = {
+      withSuccessHandler: function(f){ ok = f; return r; },
+      withFailureHandler: function(f){ ko = f; return r; }
+    };
+    ["adminStato","adminImpostaChiavi","adminNuova","adminLibera","adminElimina","adminAnni","adminCliente",
+     "adminCambiaPassword","adminCambiaEmail","adminRecupero","adminReimposta"].forEach(function(fn){
+      r[fn] = function(){
+        var args = [].slice.call(arguments);
+        if (!window.BM_SERVER) { setTimeout(function(){ ko(new Error("Manca l'indirizzo del server delle licenze in questa pagina.")); }, 0); return; }
+        fetch(window.BM_SERVER, { method: "POST", credentials: "omit", redirect: "follow", body: JSON.stringify({ fn: fn, args: args }) })
+          .then(function(x){ if (!x.ok) throw new Error("Il server delle licenze non risponde (" + x.status + "). Riprova tra poco."); return x.json(); })
+          .then(function(d){ if (d && d.ok) ok(d.r); else ko(new Error((d && d.errore) || "Qualcosa non è andato.")); })
+          .catch(function(e){ ko(/Failed to fetch|NetworkError|Load failed/i.test(String(e && e.message)) ? new Error("Non riesco a raggiungere il server delle licenze: controlla la connessione e riprova.") : e); });
+      };
+    });
+    return r;
+  } } };
+}
+var CHIAVE = "", STATO = null;
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function msg(e){ return String(e && e.message || e || "Qualcosa non è andato.").replace(/^(Exception|Error):\s*/, ""); }
+function data(iso){ if (!iso) return ""; var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" }); }
+function copia(t, btn){
+  var fatto = function(){ if (!btn) return; var x = btn.textContent; btn.textContent = "Copiato ✓"; setTimeout(function(){ btn.textContent = x; }, 1600); };
+  try { navigator.clipboard.writeText(t).then(fatto, function(){ vecchio(); }); } catch (e) { vecchio(); }
+  function vecchio(){ var a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); fatto(); } catch (x) {} a.remove(); }
+}
+function chiama(fn, args, ok, errId){
+  $(errId).textContent = "";
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){
+    var m = msg(e);
+    if (m === "CHIAVE_SBAGLIATA") { esci("Password sbagliata."); return; }
+    $(errId).textContent = m;
+  });
+  r[fn].apply(r, [CHIAVE].concat(args || []));
+}
+function esci(t){
+  CHIAVE = ""; try { sessionStorage.removeItem("bm.admin"); } catch (e) {}
+  $("dentro").hidden = true; $("entra").hidden = false; $("err-entra").textContent = t || "";
+}
+
+/* ---- entrare ---- */
+function entra(k){
+  CHIAVE = k;
+  $("b-entra").disabled = true;
+  google.script.run.withSuccessHandler(function(s){
+    $("b-entra").disabled = false;
+    try { sessionStorage.setItem("bm.admin", k); } catch (e) {}
+    $("entra").hidden = true; $("dentro").hidden = false; disegna(s);
+  }).withFailureHandler(function(e){
+    $("b-entra").disabled = false;
+    var m = msg(e); esci(m === "CHIAVE_SBAGLIATA" ? "Password sbagliata." : m);
+  }).adminStato(k);
+}
+$("b-entra").onclick = function(){ var k = $("chiave").value; if (k) entra(k); };
+$("chiave").addEventListener("keydown", function(e){ if (e.key === "Enter") $("b-entra").click(); });
+
+/* ---- disegno ---- */
+function disegna(s){
+  STATO = s;
+  if (!s.password) { $("dentro").hidden = true; $("prima-pwd").hidden = false; $("pp-email").value = s.email || ""; return; }
+  $("prima-pwd").hidden = true; $("dentro").hidden = false;
+  $("pwd-email").textContent = s.email || "(nessuna)"; $("cp-email").value = s.email || "";
+  $("chiavi-box").hidden = s.chiavi && $("chiavi-fatte").hidden;
+  $("pubblica-box").hidden = !s.n; $("pub").value = s.n || "";
+  $("nuova-box").hidden = !s.chiavi; $("elenco-box").hidden = !s.chiavi;
+  var lic = s.licenze || [];
+  if (!lic.length) { $("elenco").innerHTML = '<p class="nota">Ancora nessuna licenza.</p>'; return; }
+  $("elenco").innerHTML = '<table class="tabella"><thead><tr><th>Codice</th><th>Cliente</th><th>Anni</th><th>Stato</th><th></th></tr></thead><tbody>'+
+    lic.map(function(x){
+      return '<tr><td><code>'+esc(x.codice)+'</code><div class="nota">creato il '+esc(data(x.creata))+'</div></td>'+
+        '<td>'+esc(x.cliente)+'</td><td>'+(x.anni.length ? esc(x.anni.join(", ")) : '<span class="stato-no">sospesa</span>')+(x.cambiata ? '<div class="nota">cambiati il '+esc(data(x.cambiata))+'</div>' : '')+'</td>'+
+        '<td>'+(x.foglio ? '<span class="stato-ok">Attivato</span> il '+esc(data(x.attivata))+'<div class="foglio">foglio '+esc(x.foglio)+'</div>' : '<span class="stato-no">Da attivare</span>')+'</td>'+
+        '<td><div class="riga"><button class="pieno piccolo" data-anni="'+esc(x.seriale)+'">Anni</button>'+(x.foglio ? '<button class="ghost piccolo" data-libera="'+esc(x.seriale)+'">Libera</button>' : '<button class="ghost piccolo" data-elimina="'+esc(x.seriale)+'">Elimina</button>')+
+        '<button class="ghost piccolo" data-copia-codice="'+esc(x.codice)+'">Copia</button></div></td></tr>';
+    }).join("")+'</tbody></table>';
+  [].forEach.call(document.querySelectorAll("[data-libera]"), function(b){ b.onclick = function(){
+    if (!confirm("Liberare questo codice? Potrà attivare un altro foglio (per esempio una nuova copia della stessa cliente). Il foglio che lo usa ora resta attivo.")) return;
+    chiama("adminLibera", [b.getAttribute("data-libera")], disegna, "err-elenco");
+  }; });
+  [].forEach.call(document.querySelectorAll("[data-elimina]"), function(b){ b.onclick = function(){
+    if (!confirm("Eliminare questo codice? Non si potrà più usare.")) return;
+    chiama("adminElimina", [b.getAttribute("data-elimina")], disegna, "err-elenco");
+  }; });
+  [].forEach.call(document.querySelectorAll("[data-copia-codice]"), function(b){ b.onclick = function(){ copia(b.getAttribute("data-copia-codice"), b); }; });
+  [].forEach.call(document.querySelectorAll("[data-anni]"), function(b){ b.onclick = function(){ apriCambio(b.getAttribute("data-anni")); }; });
+}
+/* ---- cambiare gli anni di una licenza ---- */
+var CAMBIO = null;
+function apriCambio(seriale){
+  var x = (STATO.licenze || []).filter(function(l){ return l.seriale === seriale; })[0]; if (!x) return;
+  CAMBIO = x;
+  var anni = []; for (var a = PRIMO_ANNO; a < PRIMO_ANNO + 6; a++) anni.push(a);
+  x.anni.forEach(function(a){ if (anni.indexOf(a) < 0) anni.push(a); }); anni.sort();
+  $("cambio-cliente").textContent = x.cliente || x.codice;
+  $("cambio-anni").innerHTML = anni.map(function(a){ return '<label><input type="checkbox" value="'+a+'"'+(x.anni.indexOf(a) >= 0 ? ' checked' : '')+'>'+a+'</label>'; }).join("");
+  $("cambio-nota").innerHTML = x.foglio ? 'Codice già attivato: dopo il salvataggio la cliente non deve fare niente.' : 'Codice non ancora attivato: dopo il salvataggio il codice cambia e le mandi quello nuovo (il vecchio non vale più).';
+  $("cambio-fatto").hidden = true; $("err-cambio").textContent = ""; $("cambio").hidden = false;
+  $("cambio").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+$("b-cambio-annulla").onclick = function(){ $("cambio").hidden = true; CAMBIO = null; };
+$("b-cambio-salva").onclick = function(){
+  if (!CAMBIO) return;
+  var x = CAMBIO, anni = [].map.call(document.querySelectorAll("#cambio-anni input:checked"), function(i){ return +i.value; });
+  if (!anni.length && !confirm("Senza anni la licenza di " + (x.cliente || "questa cliente") + " è sospesa: il suo Business Manager si ferma alla prossima apertura (il foglio con i dati resta suo). Vuoi sospenderla?")) return;
+  if (anni.length && anni.length < x.anni.length && !confirm("Togli " + x.anni.filter(function(a){ return anni.indexOf(a) < 0; }).join(", ") + ": la cliente non potrà più lavorare su quegli anni nel Business Manager. Continuo?")) return;
+  var b = this; b.disabled = true;
+  chiama("adminAnni", [x.seriale, anni], function(s){
+    b.disabled = false; disegna(s);
+    var nuovo = (s.licenze || []).filter(function(l){ return l.seriale === x.seriale; })[0] || {};
+    $("cambio-fatto").hidden = false;
+    if (!anni.length) { $("cambio-esito").innerHTML = "<b>Licenza sospesa.</b> Alla prossima apertura il suo Business Manager si ferma; il foglio resta suo. Per riattivarla, ridai almeno un anno."; $("cambio-copia").hidden = true; }
+    else if (x.foglio) { $("cambio-esito").innerHTML = "<b>Fatto: ora comprende " + anni.join(", ") + ".</b> Non devi mandarle niente: il suo Business Manager lo vede da solo la prossima volta che lo apre."; $("cambio-copia").hidden = true; }
+    else { $("cambio-esito").innerHTML = "<b>Il codice è cambiato.</b> Manda alla cliente quello nuovo: il vecchio non vale più."; $("cambio-codice").textContent = nuovo.codice || ""; $("cambio-copia").hidden = false; }
+  }, "err-cambio");
+  setTimeout(function(){ b.disabled = false; }, 8000);
+};
+$("b-cambio-copia").onclick = function(){
+  copia("Il tuo nuovo codice di attivazione del Business Manager è: " + $("cambio-codice").textContent + "\n\n" +
+    "Lo scrivi nella prima schermata della configurazione, quando apri il tuo Business Manager per la prima volta. " +
+    "Vale per una sola copia del foglio: tienilo da parte.", this);
+};
+$("b-aggiorna").onclick = function(){ chiama("adminStato", [], disegna, "err-elenco"); };
+[].forEach.call(document.querySelectorAll("[data-copia]"), function(b){ b.onclick = function(){ copia($(b.getAttribute("data-copia")).value, b); }; });
+
+/* ---- anni: i 5 anni che si possono attivare (dal 2027, o da quest'anno se è dopo); il primo già scelto ---- */
+var PRIMO_ANNO = Math.max(2027, new Date().getFullYear()), N_ANNI = 5;
+(function(){
+  var h = "";
+  for (var a = PRIMO_ANNO; a < PRIMO_ANNO + N_ANNI; a++) h += '<label><input type="checkbox" value="'+a+'"'+(a === PRIMO_ANNO ? ' checked' : '')+'>'+a+'</label>';
+  $("anni").innerHTML = h;
+})();
+$("b-tutti").onclick = function(){ [].forEach.call(document.querySelectorAll("#anni input"), function(i){ i.checked = true; }); };
+$("b-solo").onclick = function(){ [].forEach.call(document.querySelectorAll("#anni input"), function(i, k){ i.checked = !k; }); };
+
+/* ---- nuova licenza ---- */
+var ULTIMO = "";
+$("b-nuova").onclick = function(){
+  var cliente = $("cliente").value.trim();
+  var anni = [].map.call(document.querySelectorAll("#anni input:checked"), function(i){ return +i.value; });
+  if (!cliente) { $("err-nuova").textContent = "Scrivi il nome della cliente."; return; }
+  if (!anni.length) { $("err-nuova").textContent = "Scegli almeno un anno."; return; }
+  $("b-nuova").disabled = true;
+  chiama("adminNuova", [cliente, anni], function(r){
+    $("b-nuova").disabled = false;
+    ULTIMO = r.codice; $("nuovo-codice").textContent = r.codice; $("nuovo-cliente").textContent = cliente; $("nuovo").hidden = false;
+    $("cliente").value = ""; disegna(r.stato);
+  }, "err-nuova");
+  setTimeout(function(){ $("b-nuova").disabled = false; }, 8000);
+};
+$("b-copia-codice").onclick = function(){ copia(ULTIMO, this); };
+$("b-copia-msg").onclick = function(){
+  copia("Il tuo codice di attivazione del Business Manager è: " + ULTIMO + "\n\n" +
+    "Lo scrivi nella prima schermata della configurazione, quando apri il tuo Business Manager per la prima volta. " +
+    "Vale per una sola copia del foglio: tienilo da parte.", this);
+};
+
+/* ---- chiavi: create qui, nel browser ---- */
+function b64(buf){ var s = "", b = new Uint8Array(buf); for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
+function hexDaB64url(t){ var s = atob(t.replace(/-/g, "+").replace(/_/g, "/")), h = ""; for (var i = 0; i < s.length; i++) h += ("0" + s.charCodeAt(i).toString(16)).slice(-2); return h; }
+$("b-crea-chiavi").onclick = function(){
+  var b = this; b.disabled = true; $("err-chiavi").textContent = "";
+  if (!window.crypto || !crypto.subtle) { $("err-chiavi").textContent = "Questo browser non sa creare le chiavi: prova con Chrome aggiornato."; b.disabled = false; return; }
+  var coppia;
+  crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"])
+    .then(function(k){ coppia = k; return Promise.all([crypto.subtle.exportKey("pkcs8", k.privateKey), crypto.subtle.exportKey("jwk", k.publicKey)]); })
+    .then(function(x){
+      var pem = "-----BEGIN PRIVATE KEY-----\n" + b64(x[0]).match(/.{1,64}/g).join("\n") + "\n-----END PRIVATE KEY-----";
+      var n = hexDaB64url(x[1].n);
+      if (x[1].e !== "AQAB") throw new Error("Esponente inatteso.");
+      $("pem").value = pem; $("chiavi-fatte").hidden = false;
+      chiama("adminImpostaChiavi", [pem, n], function(s){ b.hidden = true; disegna(s); }, "err-chiavi");
+    })
+    .catch(function(e){ b.disabled = false; $("err-chiavi").textContent = msg(e); });
+};
+
+/* ---- la password: la prima volta, il recupero via email, il cambio ---- */
+function nuovaPassword(p1, p2){
+  if (p1.length < 10) return "La password deve avere almeno 10 caratteri.";
+  if (!/[A-Za-z]/.test(p1) || !/[0-9]/.test(p1)) return "Metti nella password almeno una lettera e un numero.";
+  if (p1 !== p2) return "Le due password non sono uguali.";
+  return "";
+}
+function dopoPassword(p, s){
+  CHIAVE = p; try { sessionStorage.setItem("bm.admin", p); } catch (e) {}
+  $("prima-pwd").hidden = true; $("recupero").hidden = true; $("entra").hidden = true; $("dentro").hidden = false; disegna(s);
+}
+$("b-pp-salva").onclick = function(){
+  var p1 = $("pp-p1").value, e = nuovaPassword(p1, $("pp-p2").value);
+  if (!$("pp-email").value.trim()) e = e || "Scrivi l'email dove ricevere il codice se dimentichi la password.";
+  if (e) { $("err-pp").textContent = e; return; }
+  var b = this; b.disabled = true; $("err-pp").textContent = "";
+  google.script.run.withSuccessHandler(function(s){ b.disabled = false; $("pp-p1").value = $("pp-p2").value = ""; dopoPassword(p1, s); alert("Password salvata. Da adesso entri con questa."); })
+    .withFailureHandler(function(x){ b.disabled = false; $("err-pp").textContent = msg(x); })
+    .adminCambiaPassword(CHIAVE, p1, $("pp-email").value.trim());
+};
+$("b-dimenticata").onclick = function(){ $("entra").hidden = true; $("recupero").hidden = false; $("err-rec").textContent = ""; };
+$("b-rec-annulla").onclick = function(){ $("recupero").hidden = true; $("entra").hidden = false; };
+$("b-manda").onclick = function(){
+  var b = this; b.disabled = true; $("err-rec").textContent = "";
+  google.script.run.withSuccessHandler(function(r){
+    b.disabled = false; b.textContent = "Mandamelo di nuovo";
+    $("rec-inviata").hidden = false;
+    $("rec-inviata").innerHTML = r.giaMandata ? "Il codice è già partito da poco per <b>" + esc(r.email) + "</b>: controlla anche la posta indesiderata. Puoi chiederne un altro tra due minuti." : "Fatto: il codice è partito per <b>" + esc(r.email) + "</b>. Controlla anche la posta indesiderata.";
+    $("rec-campi").hidden = false; $("rec-codice").focus();
+  }).withFailureHandler(function(x){ b.disabled = false; $("err-rec").textContent = msg(x); }).adminRecupero();
+};
+$("b-rec-salva").onclick = function(){
+  var p1 = $("rec-p1").value, e = nuovaPassword(p1, $("rec-p2").value);
+  if (!/^\d{8}$/.test($("rec-codice").value.replace(/\D/g, ""))) e = "Il codice dell'email è di 8 cifre.";
+  if (e) { $("err-rec").textContent = e; return; }
+  var b = this; b.disabled = true; $("err-rec").textContent = "";
+  google.script.run.withSuccessHandler(function(s){ b.disabled = false; $("rec-p1").value = $("rec-p2").value = $("rec-codice").value = ""; dopoPassword(p1, s); alert("Password cambiata. Da adesso entri con quella nuova."); })
+    .withFailureHandler(function(x){ b.disabled = false; $("err-rec").textContent = msg(x); })
+    .adminReimposta($("rec-codice").value, p1);
+};
+$("b-cp-salva").onclick = function(){
+  var p1 = $("cp-p1").value, em = $("cp-email").value.trim(), b = this;
+  if (p1) { var e = nuovaPassword(p1, $("cp-p2").value); if (e) { $("err-cp").textContent = e; return; } }
+  else if (!em || em === (STATO.email || "")) { $("err-cp").textContent = "Non c'è niente da cambiare."; return; }
+  b.disabled = true; $("err-cp").textContent = "";
+  var ok = function(s){ b.disabled = false; $("cp-p1").value = $("cp-p2").value = ""; if (p1) { CHIAVE = p1; try { sessionStorage.setItem("bm.admin", p1); } catch (x) {} } disegna(s); $("err-cp").textContent = ""; alert(p1 ? "Password cambiata." : "Email cambiata."); };
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function(x){ b.disabled = false; $("err-cp").textContent = msg(x); });
+  if (p1) r.adminCambiaPassword(CHIAVE, p1, em); else r.adminCambiaEmail(CHIAVE, em);
+};
+$("b-esci").onclick = function(){ esci(""); };
+try { var k = sessionStorage.getItem("bm.admin"); if (k) entra(k); } catch (e) {}
+</script>
+</body>
+</html>
