@@ -44,8 +44,12 @@
   .avviso { border-left:4px solid var(--err); background:#FBEDEB; padding:12px 14px; border-radius:8px; font-size:14px; }
   @media (max-width:640px) { .tabella thead { display:none; } .tabella tr { display:block; border-bottom:1px solid var(--line); padding:8px 0; } .tabella td { display:block; border:0; padding:2px 0; } }
   [hidden] { display:none !important; }
-</style>
-</head>
+  .occhio-box { position:relative; display:block; margin-top:5px; }
+  .occhio-box input { margin-top:0; padding-right:52px; }
+  button.occhio { position:absolute; top:50%; right:4px; transform:translateY(-50%); min-height:0; width:44px; height:40px; padding:0; border:0; border-radius:8px; background:transparent; color:var(--muted); display:flex; align-items:center; justify-content:center; }
+  button.occhio:hover, button.occhio:focus-visible { color:var(--terra); background:var(--blush); outline:none; }
+  button.occhio svg { width:22px; height:22px; }
+</style></head>
 <body>
 <main>
   <div class="sopra">Business Manager</div>
@@ -393,6 +397,22 @@ $("b-cp-salva").onclick = function(){
 };
 $("b-esci").onclick = function(){ esci(""); };
 try { var k = sessionStorage.getItem("bm.admin"); if (k) entra(k); } catch (e) {}
+</script>
+<script>
+/* Occhio sui campi password: tocca per vedere quello che hai scritto, tocca di nuovo per nasconderlo. */
+(function(){
+  var APERTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var CHIUSO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.3 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  [].forEach.call(document.querySelectorAll('input[type="password"]'), function(inp){
+    var box = document.createElement('span'); box.className = 'occhio-box';
+    inp.parentNode.insertBefore(box, inp); box.appendChild(inp);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'occhio';
+    function mostra(si){ inp.type = si ? 'text' : 'password'; b.innerHTML = si ? CHIUSO : APERTO;
+      b.setAttribute('aria-label', si ? 'Nascondi la password' : 'Mostra la password'); b.title = b.getAttribute('aria-label'); }
+    b.onclick = function(e){ e.preventDefault(); mostra(inp.type === 'password'); inp.focus(); };
+    box.appendChild(b); mostra(false);
+  });
+})();
 </script>
 </body>
 </html>
