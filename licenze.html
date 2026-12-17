@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Licenze · Business Manager</title>
 <meta name="robots" content="noindex">
-<script>window.BM_SERVER = "https://script.google.com/macros/s/AKfycbw0nIxqHE6lrSgD0CiMXQKMzj57YPexgwRZp0baXHVo1IDcbVw38OkE0MQnmGkUQ7ke/exec";</script>
+<script>window.BM_SERVER = "https://script.google.com/macros/s/AKfycbw0nIxqHE6lrSgD0CiMXQKMzj57YPexgwRZp0baXHVo1IDcbVw38OkE0MQnmGkUQ7ke/exec"; window.BM_COPIA = "https://docs.google.com/spreadsheets/d/1HVzIgMquzyuwTDr6YAbxiziV3RrJ_DaiA6jYGZUY9b4/copy";</script>
 <base target="_top">
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -317,7 +317,8 @@ $("b-nuova").onclick = function(){
 };
 $("b-copia-codice").onclick = function(){ copia(ULTIMO, this); };
 $("b-copia-msg").onclick = function(){
-  copia("Il tuo codice di attivazione del Business Manager è: " + ULTIMO + "\n\n" +
+  var link = window.BM_COPIA ? "1. Fai la tua copia del Business Manager da questo link (accedi con il tuo account Google e premi «Crea una copia»):\n" + window.BM_COPIA + "\n\n2. " : "";
+  copia(link + "Il tuo codice di attivazione del Business Manager è: " + ULTIMO + "\n\n" +
     "Lo scrivi nella prima schermata della configurazione, quando apri il tuo Business Manager per la prima volta. " +
     "Vale per una sola copia del foglio: tienilo da parte.", this);
 };
