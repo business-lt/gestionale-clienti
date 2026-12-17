@@ -214,7 +214,12 @@ function entra(k){
     var m = msg(e); esci(m === "CHIAVE_SBAGLIATA" ? "Password sbagliata." : m);
   }).adminStato(k);
 }
-$("b-entra").onclick = function(){ var k = $("chiave").value; if (k) entra(k); };
+$("b-entra").onclick = function(){
+  var k = $("chiave").value.trim();
+  var prov = k.match(/bm-[0-9a-f]{20}/);   // la chiave provvisoria copiata dal registro insieme ad altro testo
+  if (prov) k = prov[0];
+  if (k) entra(k);
+};
 $("chiave").addEventListener("keydown", function(e){ if (e.key === "Enter") $("b-entra").click(); });
 
 /* ---- disegno ---- */
