@@ -115,7 +115,7 @@
       <label>Nome della cliente (lo vedi solo tu)<input id="cliente" maxlength="80" autocomplete="off"></label>
       <div style="font-size:13px;font-weight:500">Anni compresi</div>
       <div class="anni" id="anni"></div>
-      <div class="riga" style="margin-top:8px"><button class="ghost piccolo" type="button" id="b-tutti">Tutti e 5</button><button class="ghost piccolo" type="button" id="b-solo">Solo il primo</button></div>
+      <div class="riga" style="margin-top:8px"><button class="ghost piccolo" type="button" id="b-tutti">5 anni dal 2027</button><button class="ghost piccolo" type="button" id="b-solo">Solo il 2027</button></div>
       <div class="riga" style="margin-top:14px"><button class="pieno" id="b-nuova">Crea il codice</button></div>
       <p class="errore" id="err-nuova"></p>
       <div class="box nuovo" id="nuovo" hidden>
@@ -138,7 +138,7 @@
         <p class="errore" id="err-cambio"></p>
         <div id="cambio-fatto" hidden>
           <div class="avviso" id="cambio-esito"></div>
-          <div class="riga" id="cambio-copia" hidden><div class="codice" id="cambio-codice"></div><button class="pieno piccolo" id="b-cambio-copia">Copia il messaggio per la cliente</button></div>
+          <div id="cambio-copia" hidden><div class="codice" id="cambio-codice"></div><div class="riga"><button class="pieno piccolo" id="b-cambio-copia-codice">Copia il codice</button><button class="ghost piccolo" id="b-cambio-copia">Copia il messaggio per la cliente</button></div></div>
         </div>
       </div>
     </section>
@@ -261,7 +261,7 @@ var CAMBIO = null;
 function apriCambio(seriale){
   var x = (STATO.licenze || []).filter(function(l){ return l.seriale === seriale; })[0]; if (!x) return;
   CAMBIO = x;
-  var anni = []; for (var a = PRIMO_ANNO; a < PRIMO_ANNO + 6; a++) anni.push(a);
+  var anni = ANNI_LIC.slice();
   x.anni.forEach(function(a){ if (anni.indexOf(a) < 0) anni.push(a); }); anni.sort();
   $("cambio-cliente").textContent = x.cliente || x.codice;
   $("cambio-anni").innerHTML = anni.map(function(a){ return '<label><input type="checkbox" value="'+a+'"'+(x.anni.indexOf(a) >= 0 ? ' checked' : '')+'>'+a+'</label>'; }).join("");
@@ -286,6 +286,7 @@ $("b-cambio-salva").onclick = function(){
   }, "err-cambio");
   setTimeout(function(){ b.disabled = false; }, 8000);
 };
+$("b-cambio-copia-codice").onclick = function(){ copia($("cambio-codice").textContent, this); };
 $("b-cambio-copia").onclick = function(){
   copia("Il tuo nuovo codice di attivazione del Business Manager è: " + $("cambio-codice").textContent + "\n\n" +
     "Lo scrivi nella prima schermata della configurazione, quando apri il tuo Business Manager per la prima volta. " +
@@ -294,15 +295,18 @@ $("b-cambio-copia").onclick = function(){
 $("b-aggiorna").onclick = function(){ chiama("adminStato", [], disegna, "err-elenco"); };
 [].forEach.call(document.querySelectorAll("[data-copia]"), function(b){ b.onclick = function(){ copia($(b.getAttribute("data-copia")).value, b); }; });
 
-/* ---- anni: i 5 anni che si possono attivare (dal 2027, o da quest'anno se è dopo); il primo già scelto ---- */
-var PRIMO_ANNO = Math.max(2027, new Date().getFullYear()), N_ANNI = 5;
+/* ---- anni che si possono attivare: dal 2026 (o dall'anno scorso, più avanti) per sette anni; già scelto il 2027 (o quest'anno, se è dopo).
+   Un codice ne comprende al massimo 6. ---- */
+var PRIMO_ANNO = Math.max(2027, new Date().getFullYear()), N_ANNI = 5, ANNI_LIC = [];
 (function(){
-  var h = "";
-  for (var a = PRIMO_ANNO; a < PRIMO_ANNO + N_ANNI; a++) h += '<label><input type="checkbox" value="'+a+'"'+(a === PRIMO_ANNO ? ' checked' : '')+'>'+a+'</label>';
+  var da = Math.max(2026, new Date().getFullYear() - 1), h = "";
+  for (var a = da; a < da + 7; a++) ANNI_LIC.push(a);
+  ANNI_LIC.forEach(function(a){ h += '<label><input type="checkbox" value="'+a+'"'+(a === PRIMO_ANNO ? ' checked' : '')+'>'+a+'</label>'; });
   $("anni").innerHTML = h;
+  $("b-tutti").textContent = N_ANNI + " anni dal " + PRIMO_ANNO; $("b-solo").textContent = "Solo il " + PRIMO_ANNO;
 })();
-$("b-tutti").onclick = function(){ [].forEach.call(document.querySelectorAll("#anni input"), function(i){ i.checked = true; }); };
-$("b-solo").onclick = function(){ [].forEach.call(document.querySelectorAll("#anni input"), function(i, k){ i.checked = !k; }); };
+$("b-tutti").onclick = function(){ [].forEach.call(document.querySelectorAll("#anni input"), function(i){ var a = +i.value; i.checked = a >= PRIMO_ANNO && a < PRIMO_ANNO + N_ANNI; }); };
+$("b-solo").onclick = function(){ [].forEach.call(document.querySelectorAll("#anni input"), function(i){ i.checked = +i.value === PRIMO_ANNO; }); };
 
 /* ---- nuova licenza ---- */
 var ULTIMO = "";
