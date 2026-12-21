@@ -32,7 +32,7 @@
   };
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(q.u || '') || !q.codice || !q.s)
     return male('Il link non è completo: torna nel Business Manager e premi di nuovo «Apri la pagina di conferma».');
-  var url = q.u + '?p=attiva&codice=' + encodeURIComponent(q.codice) + '&s=' + encodeURIComponent(q.s);
+  var url = q.u + '?p=attiva&codice=' + encodeURIComponent(q.codice) + '&s=' + encodeURIComponent(q.s) + (/^\d$/.test(q.v || '') ? '&v=' + q.v : '');
   fetch(url, { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (r) {
     if (!r || !r.ok) return male(r && r.errore || 'Il codice non è stato accettato.');
     m.innerHTML = '<h1>Il tuo codice di conferma</h1>' +
