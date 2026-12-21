@@ -39,7 +39,7 @@
   th { text-align:left; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; padding:6px 8px; border-bottom:1px solid var(--line); }
   td { padding:9px 8px; border-bottom:1px solid #F3ECE8; vertical-align:top; }
   td code { font:600 13px ui-monospace, Menlo, monospace; white-space:nowrap; }
-  .stato-ok { color:var(--ok); font-weight:600; } .stato-no { color:var(--muted); }
+  .stato-ok { color:var(--ok); font-weight:600; } .stato-no { color:var(--muted); } .stato-reso { color:#a3332a; font-weight:600; }
   .foglio { font:11.5px ui-monospace, Menlo, monospace; color:var(--muted); word-break:break-all; }
   .avviso { border-left:4px solid var(--err); background:#FBEDEB; padding:12px 14px; border-radius:8px; font-size:14px; }
   @media (max-width:640px) { .tabella thead { display:none; } .tabella tr { display:block; border-bottom:1px solid var(--line); padding:8px 0; } .tabella td { display:block; border:0; padding:2px 0; } }
@@ -128,6 +128,7 @@
     <section class="box" id="elenco-box" hidden>
       <div class="riga" style="justify-content:space-between"><h2 style="margin:0">Tutte le licenze</h2><button class="ghost piccolo" id="b-aggiorna">Aggiorna</button></div>
       <p class="errore" id="err-elenco"></p>
+      <p class="nota" style="margin-top:0"><b>Reso o rimborso:</b> premi <b>«Togli l'accesso»</b> sulla riga della cliente. Il suo Business Manager si ferma la prossima volta che lo apre (entro un'ora); anche se il suo browser non riuscisse a collegarsi, si ferma al più tardi entro 30 giorni. Il foglio Google con i suoi dati resta suo. Se cambi idea, <b>«Riattiva»</b> le ridà gli stessi anni e il Business Manager riparte da solo, con tutti i dati. Per i resi non usare «Libera».</p>
       <p class="nota" style="margin-top:0">Con <b>Anni</b> aggiungi o togli anni a una cliente. Se il codice è già attivato <b>non devi mandarle niente</b>: il suo Business Manager lo vede da solo la prossima volta che lo apre (entro un'ora). Se togli tutti gli anni la licenza è <b>sospesa</b>: il Business Manager le chiede un codice e non mostra più niente, ma il suo <b>foglio Google con tutti i dati resta suo</b> e si apre come sempre. Ridando un anno, riparte da solo.</p>
       <div id="elenco"></div>
       <div class="box nuovo" id="cambio" hidden>
@@ -167,7 +168,7 @@ if (!(window.google && google.script && google.script.run)) {
       withSuccessHandler: function(f){ ok = f; return r; },
       withFailureHandler: function(f){ ko = f; return r; }
     };
-    ["adminStato","adminImpostaChiavi","adminNuova","adminLibera","adminElimina","adminAnni","adminCliente",
+    ["adminStato","adminImpostaChiavi","adminNuova","adminLibera","adminElimina","adminAnni","adminReso","adminRiattiva","adminCliente",
      "adminCambiaPassword","adminCambiaEmail","adminRecupero","adminReimposta"].forEach(function(fn){
       r[fn] = function(){
         var args = [].slice.call(arguments);
@@ -240,14 +241,24 @@ function disegna(s){
   $("elenco").innerHTML = '<table class="tabella"><thead><tr><th>Codice</th><th>Cliente</th><th>Anni</th><th>Stato</th><th></th></tr></thead><tbody>'+
     lic.map(function(x){
       return '<tr><td><code>'+esc(x.codice)+'</code><div class="nota">creato il '+esc(data(x.creata))+'</div></td>'+
-        '<td>'+esc(x.cliente)+'</td><td>'+(x.anni.length ? esc(x.anni.join(", ")) : '<span class="stato-no">sospesa</span>')+(x.cambiata ? '<div class="nota">cambiati il '+esc(data(x.cambiata))+'</div>' : '')+'</td>'+
+        '<td>'+esc(x.cliente)+'</td><td>'+(x.anni.length ? esc(x.anni.join(", ")) : (x.reso ? '<span class="stato-reso">Accesso tolto</span><div class="nota">reso del '+esc(data(x.reso))+(x.anniPrima && x.anniPrima.length ? ' · aveva '+esc(x.anniPrima.join(", ")) : '')+'</div>' : '<span class="stato-no">sospesa</span>'))+(x.riattivata && x.anni.length ? '<div class="nota">riattivata il '+esc(data(x.riattivata))+'</div>' : x.cambiata ? '<div class="nota">cambiati il '+esc(data(x.cambiata))+'</div>' : '')+'</td>'+
         '<td>'+(x.foglio ? '<span class="stato-ok">Attivato</span> il '+esc(data(x.attivata))+'<div class="foglio">foglio '+esc(x.foglio)+'</div>' : '<span class="stato-no">Da attivare</span>')+'</td>'+
-        '<td><div class="riga"><button class="pieno piccolo" data-anni="'+esc(x.seriale)+'">Anni</button>'+(x.foglio ? '<button class="ghost piccolo" data-libera="'+esc(x.seriale)+'">Libera</button>' : '<button class="ghost piccolo" data-elimina="'+esc(x.seriale)+'">Elimina</button>')+
+        '<td><div class="riga"><button class="pieno piccolo" data-anni="'+esc(x.seriale)+'">Anni</button>'+(x.anni.length ? '<button class="ghost piccolo" data-reso="'+esc(x.seriale)+'">Togli l\'accesso</button>' : (x.anniPrima && x.anniPrima.length ? '<button class="pieno piccolo" data-riattiva="'+esc(x.seriale)+'">Riattiva</button>' : ''))+(x.foglio ? '<button class="ghost piccolo" data-libera="'+esc(x.seriale)+'">Libera</button>' : '<button class="ghost piccolo" data-elimina="'+esc(x.seriale)+'">Elimina</button>')+
         '<button class="ghost piccolo" data-copia-codice="'+esc(x.codice)+'">Copia</button></div></td></tr>';
     }).join("")+'</tbody></table>';
   [].forEach.call(document.querySelectorAll("[data-libera]"), function(b){ b.onclick = function(){
-    if (!confirm("Liberare questo codice? Potrà attivare un altro foglio (per esempio una nuova copia della stessa cliente). Il foglio che lo usa ora resta attivo.")) return;
+    if (!confirm("Liberare questo codice? Potrà attivare un altro foglio (per esempio una nuova copia della stessa cliente). Il foglio che lo usa ora si ferma entro 30 giorni.\n\nSe è un reso, annulla e usa «Togli l'accesso».")) return;
     chiama("adminLibera", [b.getAttribute("data-libera")], disegna, "err-elenco");
+  }; });
+  [].forEach.call(document.querySelectorAll("[data-reso]"), function(b){ b.onclick = function(){
+    var x = (STATO.licenze || []).filter(function(y){ return y.seriale === b.getAttribute("data-reso"); })[0] || {};
+    if (!confirm("Togliere l'accesso a " + (x.cliente || "questa cliente") + " (reso)?\n\nIl suo Business Manager si ferma alla prossima apertura (entro un'ora, al più tardi entro 30 giorni). Il foglio Google con i suoi dati resta suo.\n\nSe cambi idea, con «Riattiva» le ridai gli stessi anni.")) return;
+    chiama("adminReso", [b.getAttribute("data-reso")], disegna, "err-elenco");
+  }; });
+  [].forEach.call(document.querySelectorAll("[data-riattiva]"), function(b){ b.onclick = function(){
+    var x = (STATO.licenze || []).filter(function(y){ return y.seriale === b.getAttribute("data-riattiva"); })[0] || {};
+    if (!confirm("Riattivare " + (x.cliente || "questa cliente") + " con " + (x.anniPrima || []).join(", ") + "?\n\nIl suo Business Manager riparte da solo la prossima volta che lo apre, con tutti i suoi dati.")) return;
+    chiama("adminRiattiva", [b.getAttribute("data-riattiva")], disegna, "err-elenco");
   }; });
   [].forEach.call(document.querySelectorAll("[data-elimina]"), function(b){ b.onclick = function(){
     if (!confirm("Eliminare questo codice? Non si potrà più usare.")) return;
