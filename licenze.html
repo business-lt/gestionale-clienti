@@ -398,7 +398,7 @@ $("b-tutti").onclick = function(){ [].forEach.call(document.querySelectorAll("#a
 $("b-solo").onclick = function(){ [].forEach.call(document.querySelectorAll("#anni input"), function(i){ i.checked = +i.value === PRIMO_ANNO; }); };
 
 /* ---- nuova licenza ---- */
-var ULTIMO = "";
+var ULTIMO = "", ULTIMO_NOME = "";
 function creaNuova(manda){
   var email = $("cliente-email").value.trim();
   var cliente = $("cliente").value.trim();
@@ -412,7 +412,7 @@ function creaNuova(manda){
     blocca(false);
     $("nuovo-esito").hidden = !manda; $("nuovo-esito").textContent = r.partita ? "La mail con il codice e le istruzioni è partita per " + email + "." : "Il codice c'è, ma la mail non è partita: copialo e mandalo tu, oppure riprova con «Manda la mail» nell'elenco.";
     $("cliente-email").value = "";
-    ULTIMO = r.codice; $("nuovo-codice").textContent = r.codice; $("nuovo-cliente").textContent = cliente; $("nuovo").hidden = false;
+    ULTIMO = r.codice; ULTIMO_NOME = cliente; $("nuovo-codice").textContent = r.codice; $("nuovo-cliente").textContent = cliente; $("nuovo").hidden = false;
     $("cliente").value = ""; disegna(r.stato);
   }, "err-nuova");
   setTimeout(function(){ blocca(false); }, 8000);
@@ -421,7 +421,7 @@ $("b-nuova").onclick = function(){ creaNuova(false); };
 $("b-nuova-manda").onclick = function(){ creaNuova(true); };
 $("b-copia-codice").onclick = function(){ copia(ULTIMO, this); };
 $("b-copia-msg").onclick = function(){
-  var link = window.BM_COPIA ? "1. Fai la tua copia del Business Manager da questo link (accedi con il tuo account Google e premi «Crea una copia»):\n" + window.BM_COPIA + "\n\n2. " : "";
+  var link = window.BM_COPIA ? "1. Fai la tua copia del Business Manager da questo link (accedi con il tuo account Google e premi «Crea una copia»):\n" + window.BM_COPIA + "?title=" + encodeURIComponent("Business Manager" + (ULTIMO_NOME ? " - " + ULTIMO_NOME : "")) + "\n\n2. " : "";
   copia(link + "Il tuo codice di attivazione del Business Manager è: " + ULTIMO + "\n\n" +
     "Lo scrivi nella prima schermata della configurazione, quando apri il tuo Business Manager per la prima volta. " +
     "Vale per una sola copia del foglio: tienilo da parte.", this);
