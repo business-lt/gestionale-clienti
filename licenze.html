@@ -112,21 +112,40 @@
 
     <section class="box" id="nuova-box" hidden>
       <h2>Nuova licenza</h2>
-      <label>Nome della cliente (lo vedi solo tu)<input id="cliente" maxlength="80" autocomplete="off"></label>
+      <label>Nome e cognome della cliente<input id="cliente" maxlength="80" autocomplete="off"></label>
+      <label>La sua email (serve solo se vuoi che la mail parta da qui)<input id="cliente-email" type="email" maxlength="120" autocomplete="off"></label>
       <div style="font-size:13px;font-weight:500">Anni compresi</div>
       <div class="anni" id="anni"></div>
       <div class="riga" style="margin-top:8px"><button class="ghost piccolo" type="button" id="b-tutti">5 anni dal 2027</button><button class="ghost piccolo" type="button" id="b-solo">Solo il 2027</button></div>
-      <div class="riga" style="margin-top:14px"><button class="pieno" id="b-nuova">Crea il codice</button></div>
+      <div class="riga" style="margin-top:14px"><button class="pieno" id="b-nuova">Crea il codice</button><button class="ghost" id="b-nuova-manda">Crea e manda la mail</button></div>
       <p class="errore" id="err-nuova"></p>
       <div class="box nuovo" id="nuovo" hidden>
         <div class="nota">Il codice per <b id="nuovo-cliente"></b>:</div>
-        <div class="codice" id="nuovo-codice"></div>
+        <div class="codice" id="nuovo-codice"></div><p class="nota" id="nuovo-esito" hidden></p>
         <div class="riga"><button class="pieno piccolo" id="b-copia-codice">Copia il codice</button><button class="ghost piccolo" id="b-copia-msg">Copia il messaggio per la cliente</button></div>
       </div>
     </section>
 
+    <section class="box" id="vendite-box" hidden>
+      <div class="riga" style="justify-content:space-between"><h2 style="margin:0">Vendite automatiche</h2><span id="ven-stato"></span></div>
+      <div id="ven-prima" hidden><p>Per accenderle manca un passaggio, una volta sola: nel progetto «Business Manager — Licenze» scegli la funzione <b>preparaVendite</b> e premi <b>Esegui</b>. Poi torna qui e premi «Aggiorna».</p></div>
+      <div id="ven-dentro" hidden>
+        <p class="nota">Quando una cliente paga su Systeme.io, il codice si crea da solo e le arriva la mail con nome, cognome e istruzioni. Se spegni, le vendite si fermano in «Da controllare» e decidi tu.</p>
+        <p class="avviso" id="ven-giro" hidden>Il controllo ogni 5 minuti non gira: riesegui <b>preparaVendite</b> dall'editor.</p>
+        <div class="riga"><button class="pieno piccolo" id="b-ven"></button></div>
+        <div id="ven-coda"></div>
+        <details style="margin-top:14px"><summary>I link da mettere in Systeme.io</summary>
+          <p class="nota">Scegli gli anni che comprende l'offerta: il link li porta con sé e ogni vendita crea <b>un codice solo</b> con tutti quegli anni. Mettilo nell'azione «Invia webhook» che parte con la vendita di quell'offerta. Ogni offerta ha il suo link. Trattali come una password: chi li ha può creare licenze.</p>
+          <div class="anni" id="ven-anni"></div>
+          <label style="margin-top:12px"><span id="ven-n1"></span><input id="ven-l1" readonly></label><div class="riga"><button class="ghost piccolo" data-copia="ven-l1" id="b-ven-l1">Copia il link</button></div>
+        </details>
+      </div>
+      <p class="errore" id="err-ven"></p>
+    </section>
+
     <section class="box" id="elenco-box" hidden>
-      <div class="riga" style="justify-content:space-between"><h2 style="margin:0">Tutte le licenze</h2><button class="ghost piccolo" id="b-aggiorna">Aggiorna</button></div>
+      <div class="riga" style="justify-content:space-between"><h2 style="margin:0">Tutte le licenze</h2><div class="riga" style="margin:0"><button class="ghost piccolo" id="b-registro">Apri il registro</button><button class="ghost piccolo" id="b-aggiorna">Aggiorna</button></div></div>
+      <p class="nota" style="margin-top:0">Il <b>registro</b> è un foglio Google nel tuo Drive, «Business Manager — Registro licenze»: una riga per cliente, una colonna per anno con il suo codice. Si aggiorna da solo dopo ogni vendita (entro 5 minuti) ed è solo da leggere: le modifiche si fanno qui.</p>
       <p class="errore" id="err-elenco"></p>
       <p class="nota" style="margin-top:0"><b>Reso o rimborso:</b> premi <b>«Togli l'accesso»</b> sulla riga della cliente. Il suo Business Manager si ferma la prossima volta che lo apre (entro un'ora); anche se il suo browser non riuscisse a collegarsi, si ferma al più tardi entro 30 giorni. Il foglio Google con i suoi dati resta suo. Se cambi idea, <b>«Riattiva»</b> le ridà gli stessi anni e il Business Manager riparte da solo, con tutti i dati. Per i resi non usare «Libera».</p>
       <p class="nota" style="margin-top:0">Con <b>Anni</b> aggiungi o togli anni a una cliente. Se il codice è già attivato <b>non devi mandarle niente</b>: il suo Business Manager lo vede da solo la prossima volta che lo apre (entro un'ora). Se togli tutti gli anni la licenza è <b>sospesa</b>: il Business Manager le chiede un codice e non mostra più niente, ma il suo <b>foglio Google con tutti i dati resta suo</b> e si apre come sempre. Ridando un anno, riparte da solo.</p>
@@ -168,7 +187,7 @@ if (!(window.google && google.script && google.script.run)) {
       withSuccessHandler: function(f){ ok = f; return r; },
       withFailureHandler: function(f){ ko = f; return r; }
     };
-    ["adminStato","adminImpostaChiavi","adminNuova","adminLibera","adminElimina","adminAnni","adminReso","adminRiattiva","adminCliente",
+    ["adminStato","adminImpostaChiavi","adminNuova","adminManda","adminAutomatico","adminVendita","adminLibera","adminElimina","adminAnni","adminReso","adminRiattiva","adminCliente",
      "adminCambiaPassword","adminCambiaEmail","adminRecupero","adminReimposta"].forEach(function(fn){
       r[fn] = function(){
         var args = [].slice.call(arguments);
@@ -236,14 +255,20 @@ function disegna(s){
   $("chiavi-box").hidden = s.chiavi && $("chiavi-fatte").hidden;
   $("pubblica-box").hidden = !s.n; $("pub").value = s.n || "";
   $("nuova-box").hidden = !s.chiavi; $("elenco-box").hidden = !s.chiavi;
+  disegnaVendite(s.vendite, s.chiavi);
   var lic = s.licenze || [];
   if (!lic.length) { $("elenco").innerHTML = '<p class="nota">Ancora nessuna licenza.</p>'; return; }
   $("elenco").innerHTML = '<table class="tabella"><thead><tr><th>Codice</th><th>Cliente</th><th>Anni</th><th>Stato</th><th></th></tr></thead><tbody>'+
     lic.map(function(x){
+      // dopo un reso il server dice «(sospesa)»: il codice si rifà dagli anni di prima e dal numero di serie
+      if (!x.anni.length && x.anniPrima && x.anniPrima.length && /^[A-Z0-9]{10}$/.test(x.seriale || ""))
+        x.codice = "BM" + x.anniPrima.map(function(a){ return String(a).slice(2); }).join("") + "-" + x.seriale.slice(0, 5) + "-" + x.seriale.slice(5);
       return '<tr><td><code>'+esc(x.codice)+'</code><div class="nota">creato il '+esc(data(x.creata))+'</div></td>'+
-        '<td>'+esc(x.cliente)+'</td><td>'+(x.anni.length ? esc(x.anni.join(", ")) : (x.reso ? '<span class="stato-reso">Accesso tolto</span><div class="nota">reso del '+esc(data(x.reso))+(x.anniPrima && x.anniPrima.length ? ' · aveva '+esc(x.anniPrima.join(", ")) : '')+'</div>' : '<span class="stato-no">sospesa</span>'))+(x.riattivata && x.anni.length ? '<div class="nota">riattivata il '+esc(data(x.riattivata))+'</div>' : x.cambiata ? '<div class="nota">cambiati il '+esc(data(x.cambiata))+'</div>' : '')+'</td>'+
-        '<td>'+(x.foglio ? '<span class="stato-ok">Attivato</span> il '+esc(data(x.attivata))+'<div class="foglio">foglio '+esc(x.foglio)+'</div>' : '<span class="stato-no">Da attivare</span>')+'</td>'+
+        '<td>'+esc(x.cliente)+(x.email ? '<div class="nota" style="word-break:break-all">'+esc(x.email)+'</div>' : '')+(x.auto ? '<div class="nota">arrivata da sola</div>' : '')+'</td><td>'+(x.anni.length ? esc(x.anni.join(", ")) : (x.reso ? '<span class="stato-reso">Accesso tolto</span><div class="nota">reso del '+esc(data(x.reso))+(x.anniPrima && x.anniPrima.length ? ' · aveva '+esc(x.anniPrima.join(", ")) : '')+'</div>' : '<span class="stato-no">sospesa</span>'))+(x.riattivata && x.anni.length ? '<div class="nota">riattivata il '+esc(data(x.riattivata))+'</div>' : x.cambiata ? '<div class="nota">cambiati il '+esc(data(x.cambiata))+'</div>' : '')+'</td>'+
+        '<td>'+(x.foglio ? '<span class="stato-ok">Attivato</span> il '+esc(data(x.attivata))+'<div class="foglio">foglio '+esc(x.foglio)+'</div>' : '<span class="stato-no">Da attivare</span>')+
+          (x.inviata ? '<div class="nota">mail inviata il '+esc(data(x.inviata))+'</div>' : x.attesa ? '<div class="nota">mail in partenza</div>' : x.nonPartita ? '<div style="color:var(--err)">mail non partita</div>' : '')+'</td>'+
         '<td><div class="riga"><button class="pieno piccolo" data-anni="'+esc(x.seriale)+'">Anni</button>'+(x.anni.length ? '<button class="ghost piccolo" data-reso="'+esc(x.seriale)+'">Togli l\'accesso</button>' : (x.anniPrima && x.anniPrima.length ? '<button class="pieno piccolo" data-riattiva="'+esc(x.seriale)+'">Riattiva</button>' : ''))+(x.foglio ? '<button class="ghost piccolo" data-libera="'+esc(x.seriale)+'">Libera</button>' : '<button class="ghost piccolo" data-elimina="'+esc(x.seriale)+'">Elimina</button>')+
+        (x.anni.length ? '<button class="ghost piccolo" data-manda="'+esc(x.seriale)+'">'+(x.inviata ? 'Rimanda la mail' : 'Manda la mail')+'</button>' : '')+
         '<button class="ghost piccolo" data-copia-codice="'+esc(x.codice)+'">Copia</button></div></td></tr>';
     }).join("")+'</tbody></table>';
   [].forEach.call(document.querySelectorAll("[data-libera]"), function(b){ b.onclick = function(){
@@ -264,9 +289,53 @@ function disegna(s){
     if (!confirm("Eliminare questo codice? Non si potrà più usare.")) return;
     chiama("adminElimina", [b.getAttribute("data-elimina")], disegna, "err-elenco");
   }; });
+  [].forEach.call(document.querySelectorAll("[data-manda]"), function(b){ b.onclick = function(){
+    var x = lic.filter(function(l){ return l.seriale === b.getAttribute("data-manda"); })[0];
+    var em = prompt("A quale email mando il codice e le istruzioni per " + x.cliente + "?", x.email || ""); if (!em) return;
+    b.disabled = true; b.textContent = "Invio…";
+    chiama("adminManda", [x.seriale, em], disegna, "err-elenco"); setTimeout(function(){ b.disabled = false; }, 8000);
+  }; });
   [].forEach.call(document.querySelectorAll("[data-copia-codice]"), function(b){ b.onclick = function(){ copia(b.getAttribute("data-copia-codice"), b); }; });
   [].forEach.call(document.querySelectorAll("[data-anni]"), function(b){ b.onclick = function(){ apriCambio(b.getAttribute("data-anni")); }; });
 }
+/* ---- vendite automatiche ---- */
+var MOTIVI = {
+  spento: "È arrivata mentre le vendite automatiche erano spente.",
+  anni: "Il link in Systeme.io non dice quanti anni comprende: scegli tu gli anni.",
+  email: "L'indirizzo email non sembra giusto: correggilo qui sotto.",
+  doppia: "Questa email ha già una licenza. Se vuole altri anni, aggiungili alla sua licenza con «Anni» e poi premi «Già sistemata». Se invece le serve una licenza in più, creala.",
+  piano: "È la prima volta che vedo questa offerta con questo link. Controlla che gli anni siano quelli pagati: se confermi, le prossime partono da sole."
+};
+function disegnaVendite(v, chiavi){
+  $("vendite-box").hidden = !v || !chiavi; if (!v) return;
+  $("ven-prima").hidden = v.pronto; $("ven-dentro").hidden = !v.pronto;
+  $("ven-stato").innerHTML = v.pronto && v.acceso ? '<span class="stato-ok">Accese</span>' : '<span class="stato-no">Spente</span>';
+  if (!v.pronto) return;
+  $("ven-giro").hidden = v.giro;
+  $("b-ven").textContent = v.acceso ? "Spegni" : "Accendi"; $("b-ven").className = (v.acceso ? "ghost" : "pieno") + " piccolo";
+  $("b-ven").onclick = function(){ chiama("adminAutomatico", [!v.acceso], disegna, "err-ven"); };
+  var base = (window.BM_SERVER || v.url) + "?p=vendita&k=" + v.segreto + "&anni=", a = PRIMO_ANNO;
+  if (!$("ven-anni").children.length) $("ven-anni").innerHTML = ANNI_LIC.map(function(n){ return '<label><input type="checkbox" value="'+n+'"'+(n === a ? ' checked' : '')+'>'+n+'</label>'; }).join("");
+  var link = function(){
+    var s = [].map.call(document.querySelectorAll("#ven-anni input:checked"), function(i){ return i.value; }), ok = s.length > 0 && s.length <= 6;
+    $("ven-n1").textContent = ok ? "Il link per " + s.join(" + ") : s.length ? "Al massimo 6 anni in un codice" : "Scegli almeno un anno";
+    $("ven-l1").value = ok ? base + s.join("-") : ""; $("b-ven-l1").disabled = !ok;
+  };
+  $("ven-anni").onchange = link; link();
+  $("ven-coda").innerHTML = v.coda.length ? '<h2 style="margin:18px 0 0;font-size:17px">Da controllare</h2>' + v.coda.map(function(x, i){
+    return '<div class="box" style="margin:10px 0" data-coda="'+i+'"><b>'+esc(x.cliente)+'</b><div class="nota">arrivata il '+esc(data(x.arrivata))+'</div><p style="margin:8px 0">'+esc(MOTIVI[x.motivo] || "Sta per partire: aggiorna tra qualche minuto.")+'</p>'+
+      (x.motivo ? '<label>Email<input type="email" value="'+esc(x.email)+'"></label><div class="anni">'+ANNI_LIC.map(function(n){ return '<label><input type="checkbox" value="'+n+'"'+(x.anni.indexOf(n) >= 0 ? ' checked' : '')+'>'+n+'</label>'; }).join("")+'</div>'+
+      '<div class="riga" style="margin-top:12px"><button class="pieno piccolo" data-fai="crea">Crea e manda la mail</button><button class="ghost piccolo" data-fai="togli">Già sistemata</button></div>' : '')+'</div>';
+  }).join("") : "";
+  [].forEach.call(document.querySelectorAll("[data-coda] [data-fai]"), function(b){ b.onclick = function(){
+    var box = b.closest("[data-coda]"), x = v.coda[+box.getAttribute("data-coda")], fai = b.getAttribute("data-fai");
+    var anni = [].map.call(box.querySelectorAll(".anni input:checked"), function(i){ return +i.value; });
+    if (fai === "togli" && !confirm("Togliere la vendita di " + x.cliente + " da questo elenco? Non parte nessuna mail.")) return;
+    b.disabled = true; setTimeout(function(){ b.disabled = false; }, 8000);
+    chiama("adminVendita", [x.ordine, fai, anni, box.querySelector("input[type=email]").value.trim()], disegna, "err-ven");
+  }; });
+}
+
 /* ---- cambiare gli anni di una licenza ---- */
 var CAMBIO = null;
 function apriCambio(seriale){
@@ -304,6 +373,10 @@ $("b-cambio-copia").onclick = function(){
     "Vale per una sola copia del foglio: tienilo da parte.", this);
 };
 $("b-aggiorna").onclick = function(){ chiama("adminStato", [], disegna, "err-elenco"); };
+$("b-registro").onclick = function(){
+  var w = window.open("about:blank", "_blank");
+  chiama("adminRegistro", [], function(r){ disegna(r.stato); if (w) w.location.href = r.url; else location.href = r.url; }, "err-elenco");
+};
 [].forEach.call(document.querySelectorAll("[data-copia]"), function(b){ b.onclick = function(){ copia($(b.getAttribute("data-copia")).value, b); }; });
 
 /* ---- anni che si possono attivare: dal 2026 (o dall'anno scorso, più avanti) per sette anni; già scelto il 2027 (o quest'anno, se è dopo).
@@ -321,19 +394,26 @@ $("b-solo").onclick = function(){ [].forEach.call(document.querySelectorAll("#an
 
 /* ---- nuova licenza ---- */
 var ULTIMO = "";
-$("b-nuova").onclick = function(){
+function creaNuova(manda){
+  var email = $("cliente-email").value.trim();
   var cliente = $("cliente").value.trim();
   var anni = [].map.call(document.querySelectorAll("#anni input:checked"), function(i){ return +i.value; });
   if (!cliente) { $("err-nuova").textContent = "Scrivi il nome della cliente."; return; }
   if (!anni.length) { $("err-nuova").textContent = "Scegli almeno un anno."; return; }
-  $("b-nuova").disabled = true;
-  chiama("adminNuova", [cliente, anni], function(r){
-    $("b-nuova").disabled = false;
+  if (manda && !email) { $("err-nuova").textContent = "Scrivi l'email della cliente."; return; }
+  var blocca = function(si){ $("b-nuova").disabled = $("b-nuova-manda").disabled = si; };
+  blocca(true);
+  chiama("adminNuova", [cliente, anni, email, !!manda], function(r){
+    blocca(false);
+    $("nuovo-esito").hidden = !manda; $("nuovo-esito").textContent = r.partita ? "La mail con il codice e le istruzioni è partita per " + email + "." : "Il codice c'è, ma la mail non è partita: copialo e mandalo tu, oppure riprova con «Manda la mail» nell'elenco.";
+    $("cliente-email").value = "";
     ULTIMO = r.codice; $("nuovo-codice").textContent = r.codice; $("nuovo-cliente").textContent = cliente; $("nuovo").hidden = false;
     $("cliente").value = ""; disegna(r.stato);
   }, "err-nuova");
-  setTimeout(function(){ $("b-nuova").disabled = false; }, 8000);
-};
+  setTimeout(function(){ blocca(false); }, 8000);
+}
+$("b-nuova").onclick = function(){ creaNuova(false); };
+$("b-nuova-manda").onclick = function(){ creaNuova(true); };
 $("b-copia-codice").onclick = function(){ copia(ULTIMO, this); };
 $("b-copia-msg").onclick = function(){
   var link = window.BM_COPIA ? "1. Fai la tua copia del Business Manager da questo link (accedi con il tuo account Google e premi «Crea una copia»):\n" + window.BM_COPIA + "\n\n2. " : "";
