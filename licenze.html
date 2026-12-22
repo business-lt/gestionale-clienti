@@ -26,6 +26,7 @@
   button { font:inherit; font-weight:600; min-height:44px; padding:0 18px; border-radius:22px; cursor:pointer; }
   .pieno { background:var(--terra); color:#fff; border:0; }
   .ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  a.ghost { display:inline-flex; align-items:center; border-radius:22px; text-decoration:none; cursor:pointer; }
   .piccolo { min-height:34px; padding:0 12px; font-size:13px; font-weight:500; }
   button:disabled { opacity:.5; cursor:default; }
   .riga { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
@@ -144,7 +145,7 @@
     </section>
 
     <section class="box" id="elenco-box" hidden>
-      <div class="riga" style="justify-content:space-between"><h2 style="margin:0">Tutte le licenze</h2><div class="riga" style="margin:0"><button class="ghost piccolo" id="b-registro">Apri il registro</button><button class="ghost piccolo" id="b-aggiorna">Aggiorna</button></div></div>
+      <div class="riga" style="justify-content:space-between"><h2 style="margin:0">Tutte le licenze</h2><div class="riga" style="margin:0"><a class="ghost piccolo" id="b-registro" target="_blank" rel="noopener">Apri il registro</a><button class="ghost piccolo" id="b-aggiorna">Aggiorna</button></div></div>
       <p class="nota" style="margin-top:0">Il <b>registro</b> è un foglio Google nel tuo Drive, «Business Manager — Registro licenze»: una riga per cliente, una colonna per anno con il suo codice. Si aggiorna da solo dopo ogni vendita (entro 5 minuti) ed è solo da leggere: le modifiche si fanno qui.</p>
       <p class="errore" id="err-elenco"></p>
       <p class="nota" style="margin-top:0"><b>Reso o rimborso:</b> premi <b>«Togli l'accesso»</b> sulla riga della cliente. Il suo Business Manager si ferma la prossima volta che lo apre (entro un'ora); anche se il suo browser non riuscisse a collegarsi, si ferma al più tardi entro 30 giorni. Il foglio Google con i suoi dati resta suo. Se cambi idea, <b>«Riattiva»</b> le ridà gli stessi anni e il Business Manager riparte da solo, con tutti i dati. Per i resi non usare «Libera».</p>
@@ -187,7 +188,7 @@ if (!(window.google && google.script && google.script.run)) {
       withSuccessHandler: function(f){ ok = f; return r; },
       withFailureHandler: function(f){ ko = f; return r; }
     };
-    ["adminStato","adminImpostaChiavi","adminNuova","adminManda","adminAutomatico","adminVendita","adminLibera","adminElimina","adminAnni","adminReso","adminRiattiva","adminCliente",
+    ["adminStato","adminImpostaChiavi","adminNuova","adminManda","adminAutomatico","adminVendita","adminRegistro","adminLibera","adminElimina","adminAnni","adminReso","adminRiattiva","adminCliente",
      "adminCambiaPassword","adminCambiaEmail","adminRecupero","adminReimposta"].forEach(function(fn){
       r[fn] = function(){
         var args = [].slice.call(arguments);
@@ -255,6 +256,7 @@ function disegna(s){
   $("chiavi-box").hidden = s.chiavi && $("chiavi-fatte").hidden;
   $("pubblica-box").hidden = !s.n; $("pub").value = s.n || "";
   $("nuova-box").hidden = !s.chiavi; $("elenco-box").hidden = !s.chiavi;
+  if (s.registro) $("b-registro").href = s.registro; else $("b-registro").removeAttribute("href");
   disegnaVendite(s.vendite, s.chiavi);
   var lic = s.licenze || [];
   if (!lic.length) { $("elenco").innerHTML = '<p class="nota">Ancora nessuna licenza.</p>'; return; }
@@ -373,9 +375,12 @@ $("b-cambio-copia").onclick = function(){
     "Vale per una sola copia del foglio: tienilo da parte.", this);
 };
 $("b-aggiorna").onclick = function(){ chiama("adminStato", [], disegna, "err-elenco"); };
+/* Un link vero: il foglio si apre subito e intanto il server lo riallinea. Prima si apriva una scheda vuota in attesa
+   della risposta, e se la risposta tardava o non arrivava restava about:blank. */
 $("b-registro").onclick = function(){
-  var w = window.open("about:blank", "_blank");
-  chiama("adminRegistro", [], function(r){ disegna(r.stato); if (w) w.location.href = r.url; else location.href = r.url; }, "err-elenco");
+  var c = !this.getAttribute("href");
+  chiama("adminRegistro", [], function(r){ disegna(r.stato); if (c) $("err-elenco").textContent = "Il registro è pronto: premi di nuovo «Apri il registro»."; }, "err-elenco");
+  if (c && !this.getAttribute("href")) $("err-elenco").textContent = "Creo il registro…";
 };
 [].forEach.call(document.querySelectorAll("[data-copia]"), function(b){ b.onclick = function(){ copia($(b.getAttribute("data-copia")).value, b); }; });
 
